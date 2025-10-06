@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock title %}
+{% block content %}
+    <div>
+        <div class="d-flex justify-content-center">
+            <div id="message_alert" class="" role="alert">
+            
+            </div>
+        </div>
+    </div>
+    <div class="d-flex desktop-rows w-100 justify-content-evenly h-75">
+        <div class="d-flex flex-column align-items-center justify-content-center align-self-center">
+            <div class="d-flex">
+                <h1 class="madimi-one-regular" style="font-size: 64px;">Admin Login</h1>
+            </div>
+            <div class="d-flex">
+                <p class="madimi-one-regular" style="text-align: center;">Great powers, lie ahead.</p>
+            </div>
+        </div>
+        <div class="d-flex flex-column  align-items-center justify-content-center align-self-center">
+            <div class="d-flex justify-content-center m-1 flex-row w-100">
+                <input id="username" class="input-text form-control" type="text" placeholder="Email or Username">
+            </div>
+            <div class="d-flex justify-content-center m-1 w-100">
+                <input id="password" class="input-text form-control" type="password" placeholder="Password">
+            </div>
+            <div class="d-flex justify-content-center m-1 w-100">
+                <button class="btn btn-success w-75" onclick="admin_sign_in_validation()">Submit</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        
+function admin_sign_in_validation(){
+    
+    const username = document.getElementById('username').value ;
+    const password = document.getElementById('password').value ;
+    let http = new XMLHttpRequest();
+    const url = "/api/v1/admin/" ;
+    const params = JSON.stringify({'username':username, 'password':password});
+    http.open('POST',url,true)
+    http.setRequestHeader('Content-Type', 'application/json');
+    http.onload = function(){
+        const response = JSON.parse(this.responseText)
+        const response_code = response['response']
+        const message = response['message']
+        const alert = document.getElementById('message_alert')
+        if(response_code > 299){
+            alert.className = "alert alert-danger"
+            alert.innerText = message
+        }
+        else if(199 < response_code < 300){
+            alert.className = "alert alert-success"
+            alert.innerText = message
+            window.location = "/"
+        }
+        
+    }
+    http.send(params)
+}
+    </script>
+{% endblock content %}

@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+{% block title %} Account {% endblock title %}
+{% block content  %}
+<div id="alert-container" class="d-flex justify-content-center">
+</div>
+<div>
+    <div class="d-flex justify-content-center">
+        <div id="message_alert" class="" role="alert">
+        
+        </div>
+    </div>
+</div>
+<div class="d-flex flex-column ">
+    <div class="d-flex align-self-center justify-content-center m-5 p-5">
+        <div class="d-flex align-items-center desktop-rows">
+            <div class="nav desktop-column nav-pills m-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+              <button class="nav-link nav-over active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Home</button>
+              <button class="nav-link nav-over" id="v-pills-friends-tab" data-bs-toggle="pill" data-bs-target="#v-pills-friends" type="button" role="tab" aria-controls="v-pills-friends" aria-selected="false">Requests</button>
+            </div>
+            <div class="tab-content" id="v-pills-tabContent">
+              <div class="tab-pane fade show active m-3" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                <div class="d-flex desktop-rows-reverse w-100 justify-content-around">
+                  <div class="d-flex flex-column">
+                    <div class="d-flex justify-content-center align-items-center">
+                      <h3 class="h3 my-5">Account Settings</h3>
+                    </div>
+                    <div class="d-flex flex-row mb-3">
+                      <div class="input-group mx-2">
+                        <span class="input-group-text" id="inputGroup-sizing-default">Name</span>
+                        <input type="text" class="form-control" aria-label="User's Name" id="changeName" value="{{ account_info.name }}" aria-describedby="inputGroup-sizing-default" disabled>
+                      </div>
+                      <div class="d-flex flex-rows mx-2" id="nameField">
+                        <button class="btn btn-outline-warning" onclick="editProfile('changeName','nameField')">Edit</button>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-row mb-3">
+                      <div class="input-group mx-2 ">
+                        <span class="input-group-text" id="inputGroup-sizing-default">@</span>
+                        <input type="text" class="form-control" aria-label="Username" id="changeUsername" value="{{ account_info.username }}" aria-describedby="inputGroup-sizing-default" disabled>
+                      </div>
+                      <div class="d-flex flex-rows mx-2" id="userField">
+                        <button class="btn btn-outline-warning" onclick="editProfile('changeUsername','userField')">Edit</button>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-row mb-3">
+                      <div class="input-group mx-2 ">
+                        <span class="input-group-text" id="inputGroup-sizing-default">Email</span>
+                        <input type="email" class="form-control" aria-label="Email" id="changeEmail" value="{{ account_info.email }}" aria-describedby="inputGroup-sizing-default" disabled>
+                      </div>
+                      <div class="d-flex flex-rows mx-2" id="emailField">
+                        <button class="btn btn-outline-warning" onclick="editProfile('changeEmail','emailField')">Edit</button>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-row mb-3">
+                      <div class="d-flex flex-rows mx-2" id="passwordField">
+                        <button class="btn btn-outline-warning mx-2" data-bs-toggle="modal" data-bs-target="#UpdatePassword">Change password</button>
+                        <div id="UpdatePassword" aria-hidden="true" tabindex="-1" class="modal fade">
+                          <div class="modal-dialog">
+                              <div class="modal-content">
+                                  <div class="modal-header">
+                                      <h5 class="modal-title" id="exampleModalLabel">Update Password</h5>
+                                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                  </div>
+                                  <div class="modal-body">
+                                      <div class="d-flex justify-content-center align-items-center">
+                                          <div class="d-flex flex-column">
+                                              <div class="d-flex flex-rows justify-content-around my-3">
+                                                  <label class="text w-100">Old Password: </label>
+                                                  <input class="form-control" type="password" name="OldPassword" id="OldPassword" placeholder="Old Password">
+                                              </div>
+                                              <div class="d-flex flex-rows justify-content-around my-3">
+                                                  <label class="text w-100">New Password: </label>
+                                                  <input class="form-control" type="password" name="NewPassword" id="NewPassword" placeholder="New Password">
+                                              </div>
+                                              <div class="d-flex flex-rows justify-content-around my-3">
+                                                  <label class="text w-100">Confirm new Password: </label>
+                                                  <input class="form-control" type="password" name="CnfNewPassword" id="CnfNewPassword" placeholder="Confirm New Password">
+                                              </div>
+                                              <div class="d-flex my-3 justify-content-center">
+                                                  <div id="PasswordUpdateAlert" class="">
+                                                      
+                                                  </div>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <div class="modal-footer">
+                                      <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Close</button>
+                                      <button type="button" class="btn btn-outline-primary" onclick=UpdatePassword()>Save changes</button>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                        <button class="btn btn-outline-warning mx-2" data-bs-toggle="modal" data-bs-target="#pfp_change">Change picture</button>
+                        <div id="pfp_change" aria-hidden="true" tabindex="-1" class="modal fade">
+                          <div class="modal-dialog">
+                              <div class="modal-content">
+                                  <div class="modal-header">
+                                      <h5 class="modal-title" id="exampleModalLabel">Change pictures</h5>
+                                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                  </div>
+                                  <div class="modal-body">
+                                      <div class="d-flex justify-content-center align-items-center">
+                                          <div class="d-flex flex-column">
+                                              <div class="d-flex flex-rows justify-content-around">
+                                                  <label class="text w-100">Change profile picture: </label>
+                                                  <input class="form-control" type="file" name="profile_picture" id="profile_picture" accept="image/png, image/gif, image/jpeg">
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <div class="modal-footer">
+                                      <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Close</button>
+                                      <button type="button" class="btn btn-outline-primary" onclick=validate_picture_change() data-bs-dismiss="modal">Save changes</button>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex flex-column justify-content-center align-items-center">
+                    <div class="d-flex">
+                      <img src="/static/user_upload/avatar/{{ account_info.dp }}" class="pfp" id="dp" >
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              <div class="tab-pane fade" id="v-pills-friends" role="tabpanel" aria-labelledby="v-pills-friends-tab" tabindex="0">
+                <div class="d-flex justify-content-center flex-column align-items-center">
+                  <h3 class="h3 my-5">Friend Requests</h3>
+                  <div class="d-flex flex-column m-5 justify-content-center align-items-center">
+                    
+                    <div class="d-flex flex-column overflow-y-auto flex-wrap justify-content-center align-items-center ">
+                    
+                    {% for request in requests %}
+                        {% if request.friends == False %}
+                            <div class="d-flex flex-row p-1 m-3 flex-wrap" id="{{request.request}}" style="border: 2px; border-color: white; border-style: dashed;">
+                                <img class="rounded-circle border border-success p-2 mb-2" style="height: 64px; width: 64px;" src="https://i.pinimg.com/550x/a8/47/9a/a8479a922b151b03df56a6db105dc5dd.jpg">
+                                <div class="d-flex flex-column my-1">
+                                    <div class="d-flex flex-row w-100">
+                                        <p class="mx-2"><b>{{request.userOne}}</b></p>
+                                        <small class="ms-3 justify-self-end">{{request.dateTime}}</small>
+                                    </div>
+                                    <div class="d-flex align-items-center flex-row">
+                                        <button class="btn btn-outline-success mx-1" onclick="reply('{{request.request}}','yes')">Accept</button>
+                                        <button class="btn btn-outline-danger mx-1" onclick="reply('{{request.request}}','no')">Reject</button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% if reqLen == 0 %}
+                        <div class="d-flex justify-content-center align-items-center"><h3 class="h3">There are no new friend requests.</h3></div>
+                    {% endif %}
+                    </div>
+                </div>
+                </div>
+              </div>
+            </div>
+          </div>
+    </div>
+</div>
+
+<div class="modal fade" id="Modal" tabindex="-1" aria-labelledby="ModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="ModalLabel">Job</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="recipient-name" class="col-form-label">Description:</label>
+            <p class="text" id="description"></p>
+          </div>
+          <div class="mb-3">
+            <label for="message-text" class="col-form-label">Images</label>
+            <div class="d-flex justify-content-center align-items-center ">
+              <img class="img-fluid w-50 h-50" id="jobImage" src="" alt="No Images">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <a type="button" class="btn btn-outline-info" href="/job/id">Visit</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const Modal = document.getElementById('Modal')
+if (Modal) {
+  Modal.addEventListener('show.bs.modal', event => {
+    // Button that triggered the modal
+    const button = event.relatedTarget
+    // Extract info from data-bs-* attributes
+    const recipient = button.getAttribute('data-bs-job')
+    // If necessary, you could initiate an Ajax request here
+    // and then do the updating in a callback.
+
+    // Update the modal's content.
+    const modalTitle = Modal.querySelector('.modal-title')
+    const jobDes= document.getElementById('description')
+    const jobImg= document.getElementById('jobImage')
+
+    
+    modalTitle.textContent = `${recipient}`
+    jobDes.textContent = "It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum."
+    jobImg.src = "/static/images/icon.png"
+  })
+}
+</script>
+<script>
+  function editProfile(what,btnDiv) {
+    const formItem = document.getElementById(what)
+    formItem.removeAttribute('disabled')
+    const buttonDiv = document.getElementById(btnDiv)
+    buttonDiv.innerHTML = `<button class="btn btn-outline-success mx-1" onclick="saveProfile(true,'${what}','${btnDiv}')">Save</button><button class="btn btn-outline-danger mx-1" onclick="saveProfile(false,'${what}','${btnDiv}')"">Cancel</button>`
+  }
+  function saveProfile(save,what,btnDiv) {
+    const buttonDiv = document.getElementById(btnDiv)
+    const formItem = document.getElementById(what)
+
+    if(save == true){
+    saveInfo();
+    formItem.setAttribute('disabled',true)
+    buttonDiv.innerHTML = `<button class="btn btn-outline-warning" onclick="editProfile('${what}','${btnDiv}')">Edit</button>`
+        
+    }else{
+      formItem.setAttribute('disabled',true)
+
+      buttonDiv.innerHTML = `<button class="btn btn-outline-warning" onclick="editProfile('${what}','${btnDiv}')">Edit</button>`
+    }
+  }
+  function reply(reqId, resp){
+        let http = new XMLHttpRequest() ;
+        const url = "/api/v2/friend/" ;
+        let params = JSON.stringify({'response':resp, 'reqId':reqId}) ;
+        http.open('POST',url,true);
+
+        http.setRequestHeader('Content-Type', 'application/json');
+        http.onload = function(){
+            const response = JSON.parse(this.responseText)
+            const response_code = response['response']
+            const message = response['message']
+            const alert = document.getElementById('message_alert')
+            if(response_code > 299){
+                alert.className = "alert alert-danger"
+                alert.innerText = message
+            }
+            else if(199 < response_code < 300){
+                alert.className = "alert alert-success"
+                alert.innerText = message
+            }
+            
+        };    
+        http.send(params)
+        }
+  function saveInfo() {
+    const name = document.getElementById('changeName').value
+    const email = document.getElementById('changeEmail').value
+    const username = document.getElementById('changeUsername').value
+    const url = "/api/v1/userupdate/" ;
+    let http = new XMLHttpRequest() ;
+    let params = JSON.stringify({'name':name, 'email':email, 'username':username}) ;
+    http.open('POST',url,true);
+    http.setRequestHeader('Content-Type', 'application/json');
+    http.onload = function(){
+        const response = JSON.parse(this.responseText)
+        const response_code = response['response']
+        const message = response['message']
+        const alert = document.getElementById('message_alert')
+        if(response_code > 299){
+            alert.className = "alert alert-danger"
+            alert.innerText = message
+        }
+        else if(199 < response_code < 300){
+            alert.className = "alert alert-success"
+            alert.innerText = message
+        }
+        
+    };    
+    http.send(params)
+
+  }
+</script>
+{% endblock content %}

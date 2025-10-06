@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+    <div class="d-flex desktop-rows 5 justify-content-around my-5 py-5 mx-5 px-5 h-100">
+        <div class="d-flex flex-column ">
+            <div class="d-flex justify-content-center" style="min-width: max-content;">
+                <h3 class="h3 mb-4">Friends</h3>
+            </div>
+            {% for users in relativeChat %}
+                <div class="d-flex flex-row rounded-5 userBox btn my-2  " onclick="switchChat('{{users.chatId}}')">
+                    <img class="rounded-circle border border-success p-2 mb-2" style="height: 64px; width: 64px;" src="/static/user_upload/avatar/{{chatDp.get(users.num)}}">
+                    <div class="d-flex flex-column">
+                        <div class="d-flex align-items-center ">
+                            <p class="mx-2 ">{{ chatName.get(users.num) }}</p>
+                        </div>
+
+                        <div class="d-flex align-items-center flex-row">
+                            <p class="mx-2">{{ users.dateTime }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="d-flex flex-column mx-3 w-75 h-100">
+            <div class="d-flex justify-content-center" style="min-width: max-content;">
+                <h3 class="h3">Chats</h3>
+            </div>
+            <div class="d-flex flex-column w-100 h-100 overflow-auto" id="chatBox">
+                {% if not chatThere %}
+                    <div class="d-flex w-100 flex-column overflow-auto" id="chatBox">
+                        <div class="d-flex justify-content-center align-self-center align-items-center justify-self-center w-100 " id="emptyChat">
+                            <h3 class="pacifico-regular">Select a chat to Open!</h3>
+                        </div>
+                    </div>
+                {% endif %}
+                {% for chats in chat %}
+                    <div class="w-100 d-flex flex-row my-3">
+                        <img class="rounded-circle border border-success p-2 mb-2" style="height: 64px; width: 64px;" src="/static/user_upload/avatar/{{chats.dp}}">
+                        <div class="d-flex flex-column">
+                            <h5 class="h5 mx-2">{{ chats.user }}</h5>
+                            {% if chats.message.startswith('image::') %}
+                                <div class="d-flex justify-content-start align-content-start btn" onclick="">
+                                    <img style="width:200px !important;"  id="chat-{{ chats.num }}" src="{{ chats.message[7:] }}">
+                                </div>
+                            {% elif chats.message.startswith('pdf::') %}
+                                
+                                <div class='d-flex justify-content-start flex-row btn' onclick='openAttachment(`{{ (chats.message).split("/")[-1] }}`)'>
+                                    <img class="p-2 mb-2" src="/static/images/icons/pdf.png" style="width: 50px; height: 50px; justify-self: center; align-items: center; display: flex;">
+                                    <div class="d-flex justify-content-center align-items-center" id="{{ (chats.message).split('/')[-1] }}">PDF File</div>
+                                </div>
+                            {% else %}
+                                <p class="mx-2" id="chat-{{ chats.num }}">{{chats.message}}</p>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                {% endfor %}
+                
+            </div>
+            <div class="w-100 d-flex flex-row my-3 ">
+                <div class="d-flex flex-fill flex-row mx-2">
+                    <input type="text" id="messageBox" class=" border rounded-pill form-control flex-grow-1" placeholder="Enter message"></input>
+                    <button class="btn" onclick="toggleEmojiDrawer()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-emoji-smile" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                        <path d="M4.285 9.567a.5.5 0 0 1 .683.183A3.5 3.5 0 0 0 8 11.5a3.5 3.5 0 0 0 3.032-1.75.5.5 0 1 1 .866.5A4.5 4.5 0 0 1 8 12.5a4.5 4.5 0 0 1-3.898-2.25.5.5 0 0 1 .183-.683M7 6.5C7 7.328 6.552 8 6 8s-1-.672-1-1.5S5.448 5 6 5s1 .672 1 1.5m4 0c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S9.448 5 10 5s1 .672 1 1.5"/>
+                      </svg>
+                    </button>
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addAttachment"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-paperclip" viewBox="0 0 16 16">
+                        <path d="M4.5 3a2.5 2.5 0 0 1 5 0v9a1.5 1.5 0 0 1-3 0V5a.5.5 0 0 1 1 0v7a.5.5 0 0 0 1 0V3a1.5 1.5 0 1 0-3 0v9a2.5 2.5 0 0 0 5 0V5a.5.5 0 0 1 1 0v7a3.5 3.5 0 1 1-7 0z"/></svg>
+                    </button>
+                    {% if chatThere %}
+                        <button class="btn btn-primary mx-2 border- rounded-pill" onclick="sendMessage()" id="sendChat" name="{{chat[0].chatId}}">Send</button>
+                    {% else %}
+                        <button class="btn btn-primary mx-2 border- rounded-pill" onclick="sendMessage()" id="sendChat" >Send</button>
+                    {% endif %}
+                </div>
+            </div>
+            
+              <div id="addAttachment" aria-hidden="true" tabindex="-1" class="modal fade">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Add pictures</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <div class="d-flex flex-column">
+                                    <div class="d-flex flex-rows justify-content-around">
+                                        <label class="text w-100">Add attachment picture: </label>
+                                        <input class="form-control" type="file" name="attachmentPicture" id="attachmentPicture" accept="image/png, image/gif, image/jpeg, type/pdf">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-outline-primary" onclick="sendPicture('{{chatId}}')" data-bs-dismiss="modal">Add <Picture></Picture></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="drawer" class="emoji-drawer hidden d-flex flex-wrap flex-row w-100 overflow-auto" style="height: 0%;"> 
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😀</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😃</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😄</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😁</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😆</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥹</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😅</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😂</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤣</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥲</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😊</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😇</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🙂</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🙃</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😉</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😌</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😍</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥰</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😘</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😗</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😙</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😚</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😋</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😝</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😜</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤪</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤨</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🧐</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤓</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😎</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥸</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😣</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">☹</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🙁</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😕</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😟</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😔</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😞</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😒</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😏</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥳</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤩</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😖</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😫</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😩</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥺</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😢</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😭</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😠</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😡</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤬</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤯</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤔</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤗</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😓</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😥</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😰</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😨</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😱</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😶</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🌫</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥶</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥵</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😳</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🫣</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤭</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🫢</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🫡</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤫</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🫠</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤥</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😶</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😐</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🫤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😴</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥱</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😲</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😮</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😧</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😦</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😯</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🙄</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😬</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🫨</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😑</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤒</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤕</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤑</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤠</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😈</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">👿</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😷</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤧</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤮</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤢</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🥴</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😵</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💫</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😵</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😮</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)"></div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💨</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😪</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">👹</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">👺</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤡</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💩</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">👻</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😼</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😻</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😸</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😹</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😺</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🎃</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤖</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">👾</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">👽</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">☠</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💀</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😽</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🙀</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😿</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">😾</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🩷</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">❤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🧡</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💛</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💚</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🩵</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💙</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💜</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🖤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🩶</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤍</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🤎</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💔</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">❤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🔥</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">❤</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">🩹</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💕</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💞</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💓</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💗</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💖</div>
+                <div class="emoji" onclick="addEmoji(this.innerHTML)">💘</div>
+            </div>              
+        </div>
+    </div>
+    <script>
+        function sendMessage() {
+        let chatSend = document.getElementById('sendChat')
+        let chatId = chatSend.name
+        console.log(chatId)
+        let chatBox = document.getElementById("chatBox")
+        console.log(chatBox)
+        let messageContent = document.getElementById("messageBox").value
+        let http = new XMLHttpRequest() ;
+        const url = "/api/v2/message/" ;
+        let params = JSON.stringify({'textMessage':messageContent, 'chatId':`{{chatId}}`, 'username':'{{account_info.username}}'}) ;
+        http.open('POST',url,true);
+
+        http.setRequestHeader('Content-Type', 'application/json');
+        http.onload = function(){
+            const response = JSON.parse(this.responseText)
+            
+        };    
+        http.send(params)
+        chatBox.scrollTop = chatBox.scrollHeight;
+        document.getElementById("messageBox").innerHTML = ""
+        }
+        function switchChat(chatId) {
+            window.location.href = `/message/${chatId}`;
+        }
+        window.onload = function(){
+            const chatBox = document.getElementById("chatBox")
+            chatBox.focus
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        let newCount = 0;
+        function updateMessage(){
+            let messCount = {{ contentLen }}
+            if (newCount > messCount){
+                messCount = newCount
+            }
+            let http = new XMLHttpRequest() ;
+            const url = "/api/v2/fetch/" ;
+            {% if chatId %}
+                let chatId = `{{ chatId }}`
+            {% else %}
+                let chatId = ``
+            {%  endif %}
+            let params = JSON.stringify({'cat':'messageUpdate', 'chatId':chatId, 'lastNum':messCount}) ;
+            http.open('POST',url,true);
+
+            http.setRequestHeader('Content-Type', 'application/json');
+            http.onload = function(){
+                const response = JSON.parse(this.responseText)
+                const chatBox = document.getElementById("chatBox")
+                chatBox.innerHTML += response['message']
+                newCount = response['num']
+                chatBox.focus
+                
+        };    
+        http.send(params)
+        }
+        setInterval(updateMessage, 1000)
+        function addEmoji(emoji) {
+            let inputEle = document.getElementById('messageBox');
+            
+            inputEle.value += emoji;
+        }
+
+        function toggleEmojiDrawer() {
+            let drawer = document.getElementById('drawer');
+            
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+                drawer.style.height = `100%`
+
+            } else {
+                drawer.classList.add('hidden');
+                drawer.style.height = `0%`
+                
+            }
+        }
+        
+        function sendPicture(chatId) {
+            
+            const upload_dict = {'chatId':chatId}
+            
+            let attachmentPicture = document.getElementById("attachmentPicture")
+            function validate_picture_file(obj){
+            const file_name = obj.value
+            const file_name_array = file_name.split('.')
+            const ext = file_name_array[file_name_array.length - 1]
+            if(["png","jpg","jpeg","gif","pdf"].includes(ext)){
+                upload_dict[obj.id] = obj.files[0]
+            }
+        }
+        
+        if (attachmentPicture.value != ""){
+            validate_picture_file(attachmentPicture)
+            
+            let http = new XMLHttpRequest()
+            const url = "/api/v2/attachment/"
+            let formData = new FormData()
+            
+            
+            for(file in upload_dict){
+                formData.append(file, upload_dict[file])
+            }
+        
+            http.open("POST",url, true)
+
+            http.onload = function(){
+                const response = JSON.parse(this.responseText)
+                const response_code = response['response']
+                const message = response['message']
+                const new_pfp = response['profile_picture']
+                const alert_container = document.getElementById('alert-container')
+                alert_container.innerHTML = '<div id="message_alert" class="" role="alert"></div>'
+                const alert = document.getElementById('message_alert')
+                if(response_code > 299){
+                    alert.className = "alert alert-danger alert-dismissible fade show"
+                    alert.innerText = message
+                    alert.innerHTML += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
+                }
+                else if(199 < response_code < 300){
+                    alert.className = "d-flex alert alert-success alert-dismissible fade show"
+                    alert.innerText = message
+                    alert.innerHTML += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
+                }
+            }
+        
+            http.send(formData)
+        }
+    }
+    function openAttachment(uid) {
+        window.open(`/static/user_upload/message/${uid}`)
+    }
+                
+    </script>
+    
+{% endblock %}
